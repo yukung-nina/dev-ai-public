@@ -67,6 +67,18 @@ class handler(BaseHTTPRequestHandler):
             msgs = data.get("messages") or []
             if not msgs:
                 raise ValueError("messages kosong")
+            # Groq free tier allows only 8000 tokens/minute for
+            # openai/gpt-oss-20b, so send only the last 10 messages
+            # and cap each one, otherwise Groq rejects the request
+            # with 413 "Request too large".
+            msgs = msgs[-10:]
+            msgs = [
+                {
+                    "role": m.get("role", "user"),
+                    "content": str(m.get("content", ""))[:3000],
+                }
+                for m in msgs
+            ]
             out = _groq_chat(
                 model,
                 [{"role": "system", "content": PROMPTS.get(mode, PROMPTS["ask"])}] + msgs,

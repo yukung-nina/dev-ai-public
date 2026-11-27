@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: dev-ai
+    env: python
+    plan: free
+    buildCommand: echo "no build needed, stdlib only"
+    startCommand: python3 server.py
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: PORT
+        value: "10000"

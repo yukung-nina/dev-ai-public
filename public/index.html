@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEV AI — Professional AI Programming Assistant</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+:root{--bg:#070b16;--panel:#0d1322;--panel2:#111a2e;--line:#1e2a45;--text:#e8eefc;--muted:#93a1bd;--acc:#22d3ee;--acc2:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#1e1b4b55,transparent),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;height:100dvh;display:flex}
+aside{width:280px;background:linear-gradient(180deg,#0b1120,#0a0f1e);border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:14px}
+.logo{font-size:22px;font-weight:800;letter-spacing:.5px}.logo b{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:12px;margin-top:2px}
+button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left}
+button:hover{border-color:var(--acc)}
+.primary{background:linear-gradient(90deg,#0891b2,#7c3aed);border:none;font-weight:700;text-align:center}
+.modes{display:flex;flex-wrap:wrap;gap:6px}.modes button{font-size:12px;padding:7px 9px;border-radius:999px}.modes button.on{background:linear-gradient(90deg,#0891b2,#7c3aed);border:none}
+#hist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}
+#hist button{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.badge{font-size:12px;color:#4ade80;border:1px solid #14532d;background:#052e16;padding:4px 10px;border-radius:999px}
+#chat{flex:1;overflow:auto;padding:24px;max-width:900px;width:100%;margin:0 auto}
+.msg{margin:0 0 18px;line-height:1.65}.msg.user{background:var(--panel2);border:1px solid var(--line);padding:14px 16px;border-radius:14px;white-space:pre-wrap}
+.msg.ai h1,.msg.ai h2,.msg.ai h3{margin:14px 0 6px}.msg.ai p{margin:8px 0}.msg.ai pre{background:#0a0f1e;border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;position:relative}.msg.ai code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.copy{position:absolute;top:8px;right:8px;font-size:11px;padding:4px 8px}
+.actions{display:flex;gap:8px;margin-top:8px}.actions button{font-size:12px;padding:5px 9px}
+.hero{text-align:center;padding:40px 10px;color:var(--muted)}.hero h1{font-size:34px;color:var(--text);margin:0 0 8px}
+footer{padding:16px;max-width:900px;width:100%;margin:0 auto}
+.composer{display:flex;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px}
+textarea{flex:1;background:transparent;border:none;outline:none;color:var(--text);font:inherit;resize:none;min-height:44px}
+select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px}
+.about{font-size:13px;color:var(--muted);line-height:1.6}
+@media(max-width:760px){aside{position:fixed;z-index:10;height:100%;transform:translateX(-100%);transition:.2s}aside.open{transform:none}#menu{display:inline-block!important}}
+#menu{display:none}
+</style></head><body>
+<aside id="side">
+<div><div class="logo">DEV <b>AI</b></div><div class="sub">by Ghaa Developer • Solo Developer</div></div>
+<button class="primary" onclick="newChat()">+ New Chat</button>
+<div class="modes" id="modes"></div>
+<div style="font-size:12px;color:var(--muted)">Riwayat (tersimpan di browser)</div>
+<div id="hist"></div>
+<div class="about"><b style="color:var(--text)">Tentang</b><br>DEV AI — asisten programming profesional untuk belajar, membangun, dan mengembangkan software. CEO: Ghaa Developer. Versi 1.0.0 • Groq live.</div>
+</aside>
+<main>
+<header><button id="menu" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
+<b id="modeTitle">Ask AI</b><span class="badge" id="status">Groq: memeriksa…</span>
+<span style="flex:1"></span><label style="font-size:12px;color:var(--muted)">Model <select id="model"><option>openai/gpt-oss-20b</option><option>openai/gpt-oss-120b</option><option>qwen/qwen3.8-27b</option></select></label>
+<button onclick="clearAll()">Hapus Riwayat</button></header>
+<div id="chat"><div class="hero"><h1>Tanya apa saja soal coding</h1><p>Code Generator • Debug • Code Review • Explain • Architect • Learning — pilih mode di sidebar, lalu tulis pertanyaanmu di bawah.</p></div></div>
+<footer><div class="composer"><textarea id="inp" placeholder="Tulis pertanyaan atau tempel kode / error…" rows="2"></textarea><button class="primary" id="send" onclick="send()" style="padding:10px 18px">Kirim</button></div>
+<div style="font-size:11px;color:var(--muted);margin-top:8px">Enter untuk kirim • Shift+Enter baris baru • AI by Groq (openai/gpt-oss-20b)</div></footer>
+</main>
+<script>
+const MODES=[["ask","Ask AI"],["generate","Code Generator"],["debug","Debug Assistant"],["review","Code Reviewer"],["explain","Explain Code"],["architect","Project Architect"],["learn","Learning Mode"]];
+let mode="ask", chats=JSON.parse(localStorage.getItem("devai-chats")||"[]"), cur=null, aborter=null;
+const $=id=>document.getElementById(id);
+marked.setOptions({breaks:true});
+function renderModes(){$("modes").innerHTML=MODES.map(([k,v])=>`<button class="${k===mode?'on':''}" onclick="setMode('${k}')">${v}</button>`).join("");$("modeTitle").textContent=MODES.find(m=>m[0]===mode)[1]}
+function setMode(k){mode=k;renderModes()}
+function save(){localStorage.setItem("devai-chats",JSON.stringify(chats));renderHist()}
+function newChat(){cur={id:Date.now(),title:"Chat baru",mode,msgs:[]};chats.unshift(cur);save();renderChat()}
+function renderHist(){$("hist").innerHTML=chats.map(c=>`<button onclick="openChat(${c.id})">${c.title}</button>`).join("")||"<div style='color:var(--muted);font-size:12px'>Belum ada riwayat.</div>"}
+function openChat(id){cur=chats.find(c=>c.id===id);mode=cur.mode;renderModes();renderChat();document.getElementById('side').classList.remove('open')}
+function clearAll(){if(confirm("Hapus semua riwayat?")){chats=[];cur=null;save();renderChat()}}
+function md(t){return marked.parse(t)}
+function renderChat(){const c=$("chat");if(!cur||!cur.msgs.length){c.innerHTML=`<div class="hero"><h1>Tanya apa saja soal coding</h1><p>Code Generator • Debug • Code Review • Explain • Architect • Learning — pilih mode di sidebar, lalu tulis pertanyaanmu di bawah.</p></div>`;return}
+c.innerHTML=cur.msgs.map((m,i)=>m.role==="user"?`<div class="msg user"></div>`:`<div class="msg ai">${md(m.content)}<div class="actions"><button onclick="copyText(${i})">Copy</button><button onclick="regen()">Regenerate</button></div></div>`).join("");
+c.querySelectorAll(".msg.user").forEach((el,i)=>el.textContent=cur.msgs.filter(m=>m.role==="user")[i].content);
+c.querySelectorAll("pre code").forEach(el=>{hljs.highlightElement(el);const b=document.createElement("button");b.className="copy";b.textContent="Copy";b.onclick=()=>navigator.clipboard.writeText(el.textContent);el.parentElement.appendChild(b)});
+c.scrollTop=c.scrollHeight}
+function copyText(i){navigator.clipboard.writeText(cur.msgs[i].content)}
+async function callAI(msgs){aborter=new AbortController();const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode,model:$("model").value,messages:msgs}),signal:aborter.signal});const j=await r.json();if(j.error)throw new Error(j.error);return j.content}
+async function send(){const t=$("inp").value.trim();if(!t)return;if(!cur)newChat();$("inp").value="";cur.msgs.push({role:"user",content:t});if(cur.title==="Chat baru")cur.title=t.slice(0,40);save();renderChat();
+const thinking=document.createElement("div");thinking.className="msg ai";thinking.textContent="DEV AI sedang berpikir…";$("chat").appendChild(thinking);
+try{const a=await callAI(cur.msgs);cur.msgs.push({role:"assistant",content:a})}catch(e){cur.msgs.push({role:"assistant",content:"Maaf, terjadi error: "+e.message})}save();renderChat()}
+async function regen(){if(!cur||cur.msgs.length<2)return;cur.msgs.pop();try{cur.msgs.push({role:"assistant",content:await callAI(cur.msgs)})}catch(e){cur.msgs.push({role:"assistant",content:"Maaf, terjadi error: "+e.message})}save();renderChat()}
+$("inp").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+fetch("/api/status").then(r=>r.json()).then(j=> $("status").textContent="Groq: Terhubung • "+j.model).catch(()=> $("status").textContent="Groq: tidak terjangkau");
+renderModes();renderHist();
+</script></body></html>

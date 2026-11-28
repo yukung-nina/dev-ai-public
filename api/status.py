@@ -8,6 +8,7 @@ import os
 from http.server import BaseHTTPRequestHandler
 
 MODELS = ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
+VERSION = "1.1.0"
 
 
 class handler(BaseHTTPRequestHandler):
@@ -22,6 +23,7 @@ class handler(BaseHTTPRequestHandler):
             "provider": "Groq",
             "model": "openai/gpt-oss-20b",
             "models": MODELS,
+            "version": VERSION,
             "engine": "Groq live" if configured else "Groq belum dikonfigurasi",
         }
         b = json.dumps(obj).encode()

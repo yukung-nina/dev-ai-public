@@ -7,14 +7,15 @@
 <style>
 :root{--bg:#070b16;--panel:#0d1322;--panel2:#111a2e;--line:#1e2a45;--text:#e8eefc;--muted:#93a1bd;--acc:#22d3ee;--acc2:#a78bfa}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#1e1b4b55,transparent),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;height:100dvh;display:flex}
-aside{width:280px;background:linear-gradient(180deg,#0b1120,#0a0f1e);border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:14px}
+aside{width:280px;background:linear-gradient(180deg,#0b1120,#0a0f1e);border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
 .logo{font-size:22px;font-weight:800;letter-spacing:.5px}.logo b{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--muted);font-size:12px;margin-top:2px}
 button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left}
 button:hover{border-color:var(--acc)}
+button:disabled{opacity:.5;cursor:not-allowed}
 .primary{background:linear-gradient(90deg,#0891b2,#7c3aed);border:none;font-weight:700;text-align:center}
 .modes{display:flex;flex-wrap:wrap;gap:6px}.modes button{font-size:12px;padding:7px 9px;border-radius:999px}.modes button.on{background:linear-gradient(90deg,#0891b2,#7c3aed);border:none}
-#hist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}
+#hist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:40px}
 #hist button{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{flex:1;display:flex;flex-direction:column;min-width:0}
 header{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -30,16 +31,51 @@ footer{padding:16px;max-width:900px;width:100%;margin:0 auto}
 textarea{flex:1;background:transparent;border:none;outline:none;color:var(--text);font:inherit;resize:none;min-height:44px}
 select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px}
 .about{font-size:13px;color:var(--muted);line-height:1.6}
-@media(max-width:760px){aside{position:fixed;z-index:10;height:100%;transform:translateX(-100%);transition:.2s}aside.open{transform:none}#menu{display:inline-block!important}}
+.sec{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.proj{font-size:12px;color:var(--muted);line-height:1.5}
+.proj b{color:var(--text)}
+.tree{max-height:220px;overflow:auto;font-size:12px;display:flex;flex-direction:column;gap:4px}
+.frow{display:flex;gap:6px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.frow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lang{font-size:10px;padding:2px 6px;border-radius:999px;background:#0e749022;color:#a7f3d0;white-space:nowrap}
+.tokens{font-size:11px;color:var(--muted)}
+#prog{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+#prog .bar{height:8px;background:var(--panel2);border-radius:999px;overflow:hidden;flex:1}
+#prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+#pstatus{font-size:12px;color:var(--muted);margin-top:6px}
+/* v1.1.0 themes: Aurora (default, closest to the original dark look) */
+body[data-theme="aurora"]{background:radial-gradient(900px 500px at 80% -10%,#1e1b4b66,transparent),radial-gradient(700px 420px at 8% 108%,#065f4666,transparent),radial-gradient(600px 380px at 95% 95%,#7c3aed33,transparent),var(--bg)}
+/* Glassmorphism: frosted translucent panels over a colourful gradient */
+body[data-theme="glass"]{--bg:#0b1220;--panel:rgba(255,255,255,.08);--panel2:rgba(255,255,255,.10);--line:rgba(255,255,255,.20);--text:#f1f5ff;--muted:#bcc8e2;background:linear-gradient(135deg,#1d2b64,#7c3aed66,#0891b266),linear-gradient(135deg,#0f2027,#203a43)}
+body[data-theme="glass"] aside{background:rgba(255,255,255,.06);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+body[data-theme="glass"] .composer,body[data-theme="glass"] .msg.user,body[data-theme="glass"] button,body[data-theme="glass"] #prog{background:rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body[data-theme="glass"] .msg.ai pre{background:rgba(0,0,0,.35)}
+body[data-theme="glass"] .primary{background:linear-gradient(90deg,rgba(8,145,178,.85),rgba(124,58,237,.85))}
+@media(max-width:760px){aside{position:fixed;z-index:10;height:100%;transform:translateX(-100%);transition:.2s}aside.open{transform:none}#menu{display:inline-block!important}.tree{max-height:160px}#chat{padding:16px}.hero h1{font-size:26px}}
+@media(max-width:760px) and (orientation:landscape){aside{width:240px}.hero{padding:20px 10px}}
 #menu{display:none}
-</style></head><body>
+</style></head><body data-theme="aurora">
 <aside id="side">
 <div><div class="logo">DEV <b>AI</b></div><div class="sub">by Ghaa Developer • Solo Developer</div></div>
 <button class="primary" onclick="newChat()">+ New Chat</button>
 <div class="modes" id="modes"></div>
 <div style="font-size:12px;color:var(--muted)">Riwayat (tersimpan di browser)</div>
 <div id="hist"></div>
-<div class="about"><b style="color:var(--text)">Tentang</b><br>DEV AI — asisten programming profesional untuk belajar, membangun, dan mengembangkan software. CEO: Ghaa Developer. Versi 1.0.0 • Groq live.</div>
+<div class="sec">Project</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<button onclick="document.getElementById('upProj').click()">Upload Project</button>
+<button onclick="document.getElementById('upFiles').click()">Upload Files</button>
+</div>
+<input type="file" id="upProj" hidden webkitdirectory multiple>
+<input type="file" id="upFiles" hidden multiple>
+<div class="proj" id="projInfo">Belum ada project. Upload file kode untuk analisis project — kode tidak pernah dieksekusi dan hanya dikirim ke backend Groq yang sudah dikonfigurasi.</div>
+<div class="tree" id="ptree"></div>
+<div class="tokens" id="ptokens"></div>
+<button class="primary" id="analyzeBtn" onclick="analyzeProject()" style="text-align:center">Analisis Project</button>
+<button onclick="clearProject()">Hapus Project</button>
+<div class="sec">Pengaturan</div>
+<label style="font-size:12px;color:var(--muted)">Tema <select id="themeSel" onchange="setTheme(this.value)"><option value="aurora">Aurora</option><option value="glass">Glassmorphism</option></select></label>
+<div class="about"><b style="color:var(--text)">Tentang</b><br>DEV AI — asisten programming profesional untuk belajar, membangun, dan mengembangkan software. CEO: Ghaa Developer. Versi 1.1.0 • Groq live.</div>
 </aside>
 <main>
 <header><button id="menu" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
@@ -47,8 +83,10 @@ select{background:var(--panel2);color:var(--text);border:1px solid var(--line);b
 <span style="flex:1"></span><label style="font-size:12px;color:var(--muted)">Model <select id="model"><option>openai/gpt-oss-20b</option><option>openai/gpt-oss-120b</option><option>qwen/qwen3.8-27b</option></select></label>
 <button onclick="clearAll()">Hapus Riwayat</button></header>
 <div id="chat"><div class="hero"><h1>Tanya apa saja soal coding</h1><p>Code Generator • Debug • Code Review • Explain • Architect • Learning — pilih mode di sidebar, lalu tulis pertanyaanmu di bawah.</p></div></div>
-<footer><div class="composer"><textarea id="inp" placeholder="Tulis pertanyaan atau tempel kode / error…" rows="2"></textarea><button class="primary" id="send" onclick="send()" style="padding:10px 18px">Kirim</button></div>
-<div style="font-size:11px;color:var(--muted);margin-top:8px">Enter untuk kirim • Shift+Enter baris baru • AI by Groq (openai/gpt-oss-20b)</div></footer>
+<footer>
+<div id="prog" hidden><div style="display:flex;gap:8px;align-items:center"><div class="bar"><i id="pbar"></i></div><button id="cancelBtn" onclick="cancelAnalysis()" style="font-size:12px;padding:5px 9px">Batal</button></div><div id="pstatus">Menunggu…</div></div>
+<div class="composer"><button onclick="document.getElementById('upFiles').click()" title="Upload file kode" style="padding:10px 12px">+ File</button><textarea id="inp" placeholder="Tulis pertanyaan atau tempel kode / error…" rows="2"></textarea><button class="primary" id="send" onclick="send()" style="padding:10px 18px">Kirim</button></div>
+<div style="font-size:11px;color:var(--muted);margin-top:8px">Enter untuk kirim • Shift+Enter baris baru • AI by Groq (openai/gpt-oss-20b) • <span id="ctxinfo"></span></div></footer>
 </main>
 <script>
 const MODES=[["ask","Ask AI"],["generate","Code Generator"],["debug","Debug Assistant"],["review","Code Reviewer"],["explain","Explain Code"],["architect","Project Architect"],["learn","Learning Mode"]];
@@ -63,6 +101,7 @@ function renderHist(){$("hist").innerHTML=chats.map(c=>`<button onclick="openCha
 function openChat(id){cur=chats.find(c=>c.id===id);mode=cur.mode;renderModes();renderChat();document.getElementById('side').classList.remove('open')}
 function clearAll(){if(confirm("Hapus semua riwayat?")){chats=[];cur=null;save();renderChat()}}
 function md(t){return marked.parse(t)}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function renderChat(){const c=$("chat");if(!cur||!cur.msgs.length){c.innerHTML=`<div class="hero"><h1>Tanya apa saja soal coding</h1><p>Code Generator • Debug • Code Review • Explain • Architect • Learning — pilih mode di sidebar, lalu tulis pertanyaanmu di bawah.</p></div>`;return}
 c.innerHTML=cur.msgs.map((m,i)=>m.role==="user"?`<div class="msg user"></div>`:`<div class="msg ai">${md(m.content)}<div class="actions"><button onclick="copyText(${i})">Copy</button><button onclick="regen()">Regenerate</button></div></div>`).join("");
 c.querySelectorAll(".msg.user").forEach((el,i)=>el.textContent=cur.msgs.filter(m=>m.role==="user")[i].content);
@@ -72,9 +111,109 @@ function copyText(i){navigator.clipboard.writeText(cur.msgs[i].content)}
 async function callAI(msgs){aborter=new AbortController();const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode,model:$("model").value,messages:msgs}),signal:aborter.signal});const j=await r.json();if(j.error)throw new Error(j.error);return j.content}
 async function send(){const t=$("inp").value.trim();if(!t)return;if(!cur)newChat();$("inp").value="";cur.msgs.push({role:"user",content:t});if(cur.title==="Chat baru")cur.title=t.slice(0,40);save();renderChat();
 const thinking=document.createElement("div");thinking.className="msg ai";thinking.textContent="DEV AI sedang berpikir…";$("chat").appendChild(thinking);
-try{const a=await callAI(cur.msgs);cur.msgs.push({role:"assistant",content:a})}catch(e){cur.msgs.push({role:"assistant",content:"Maaf, terjadi error: "+e.message})}save();renderChat()}
+try{const a=await callAI(msgsWithContext(t));cur.msgs.push({role:"assistant",content:a})}catch(e){cur.msgs.push({role:"assistant",content:"Maaf, terjadi error: "+e.message})}save();renderChat()}
 async function regen(){if(!cur||cur.msgs.length<2)return;cur.msgs.pop();try{cur.msgs.push({role:"assistant",content:await callAI(cur.msgs)})}catch(e){cur.msgs.push({role:"assistant",content:"Maaf, terjadi error: "+e.message})}save();renderChat()}
 $("inp").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
-fetch("/api/status").then(r=>r.json()).then(j=> $("status").textContent="Groq: Terhubung • "+j.model).catch(()=> $("status").textContent="Groq: tidak terjangkau");
+fetch("/api/status").then(r=>r.json()).then(j=>$("status").textContent="Groq: Terhubung • "+j.model).catch(()=>$("status").textContent="Groq: tidak terjangkau");
+
+/* ---- v1.1.0: themes ---- */
+let theme=localStorage.getItem("devai-theme")||"aurora";
+function setTheme(t){theme=(t==="glass")?"glass":"aurora";document.body.dataset.theme=theme;localStorage.setItem("devai-theme",theme);$("themeSel").value=theme}
+setTheme(theme);
+
+/* ---- v1.1.0: Large Code + Project Intelligence ---- */
+const LANG_EXT={js:"javascript",jsx:"javascript",ts:"typescript",tsx:"typescript",py:"python",java:"java",c:"c",h:"c",cpp:"cpp",cc:"cpp",cs:"csharp",go:"go",rs:"rust",rb:"ruby",php:"php",html:"html",css:"css",json:"json",md:"markdown",txt:"text",sh:"shell"};
+const MAX_FILE=1024*1024, MAX_TOTAL=5*1024*1024, MAX_FILES=20;
+let project=null, analyzeAborter=null, progTimer=null;
+function detectLang(name){const e=name.split(".").pop().toLowerCase();return LANG_EXT[e]||"text"}
+function estTokens(s){return Math.max(1,Math.ceil(s.length/4))}
+function fmtSize(n){return n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB"}
+function showProg(pct,text){$("prog").hidden=false;$("pbar").style.width=Math.max(0,Math.min(100,pct))+"%";$("pstatus").textContent=text}
+function hideProg(){clearInterval(progTimer);progTimer=null;$("prog").hidden=true;$("pbar").style.width="0"}
+function readFile(file,onp){return new Promise((res,rej)=>{const r=new FileReader();r.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};r.onload=()=>res(r.result);r.onerror=()=>rej(new Error("Gagal membaca "+file.name));r.readAsText(file)})}
+async function handleFiles(list){
+  const files=[...list];if(!files.length)return;
+  if(files.length>MAX_FILES){alert("Maksimal "+MAX_FILES+" file per project.");return}
+  let total=0;const bad=[];
+  for(const f of files){total+=f.size;const ext=f.name.split(".").pop().toLowerCase();
+    if(!(ext in LANG_EXT))bad.push(f.name+" (ekstensi ."+ext+" tidak diizinkan)");
+    else if(f.size>MAX_FILE)bad.push(f.name+" (melebihi 1 MB)")}
+  if(total>MAX_TOTAL)bad.push("Total project melebihi 5 MB");
+  if(bad.length){alert("File ditolak:\n- "+bad.join("\n- "));return}
+  showProg(2,"Mengunggah "+files.length+" file…");
+  const out=[];let done=0;
+  try{
+    for(const f of files){
+      const content=await readFile(f,p=>showProg(Math.round((done+p/files.length)*100),"Mengunggah "+f.name+"…"));
+      if(content.indexOf("\0")>=0)throw new Error(f.name+" terlihat seperti file biner, ditolak.");
+      const path=f.webkitRelativePath||f.name;
+      out.push({name:path,language:detectLang(path),content,size:f.size,chars:content.length,tokens:estTokens(content)});
+      done++;showProg(Math.round(done/files.length*100),"Mengunggah "+done+"/"+files.length+" file…");
+    }
+  }catch(e){hideProg();alert(e.message);return}
+  project={files:out,summary:null};
+  renderProject();hideProg();
+  $("projInfo").innerHTML="<b>"+out.length+" file dimuat</b> • "+fmtSize(total)+" • "+out.reduce((a,f)=>a+f.chars,0).toLocaleString("id-ID")+" karakter • ~"+out.reduce((a,f)=>a+f.tokens,0).toLocaleString("id-ID")+" token (estimasi). Klik <b>Analisis Project</b> untuk analisis menyeluruh.";
+}
+function renderProject(){
+  if(!project){$("ptree").innerHTML="";$("ptokens").textContent="";return}
+  const sorted=[...project.files].sort((a,b)=>a.name.localeCompare(b.name));
+  $("ptree").innerHTML=sorted.map(f=>{const depth=f.name.split("/").length-1;
+    return `<div class="frow"><span class="nm">${"&nbsp;".repeat(depth*3)}${esc(f.name.split("/").pop())}</span><span class="lang">${f.language}</span><span class="tokens">${fmtSize(f.size)} • ${f.chars.toLocaleString("id-ID")} chr • ~${f.tokens.toLocaleString("id-ID")} tok</span></div>`}).join("");
+  const tot=project.files.reduce((a,f)=>a+f.tokens,0);
+  $("ptokens").textContent="Token Usage (estimasi): ~"+tot.toLocaleString("id-ID")+" token • "+project.files.length+" file • Groq free tier: 8.000 token/menit, 30 req/menit";
+}
+function clearProject(){project=null;localStorage.removeItem("devai-project-summary");renderProject();$("projInfo").textContent="Belum ada project. Upload file kode untuk analisis project — kode tidak pernah dieksekusi dan hanya dikirim ke backend Groq yang sudah dikonfigurasi.";$("ctxinfo").textContent=""}
+function relevantFiles(q){
+  if(!project)return[];
+  const words=q.toLowerCase().split(/[^a-z0-9_]+/).filter(w=>w.length>2);
+  return project.files.map(f=>{let s=0;const hay=(f.name+" "+f.language+" "+f.content.slice(0,4000)).toLowerCase();
+    words.forEach(w=>{if(f.name.toLowerCase().includes(w))s+=5;else if(hay.includes(w))s+=1});return{f,s}})
+    .filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3).map(x=>x.f);
+}
+function msgsWithContext(q){
+  const msgs=cur.msgs.slice();
+  if(!project)return msgs;
+  const rel=relevantFiles(q);
+  if(!rel.length)return msgs;
+  const ctx=rel.map(f=>"### "+f.name+" ("+f.language+")\n```"+f.language+"\n"+f.content.slice(0,2000)+"\n```").join("\n\n");
+  $("ctxinfo").textContent="Konteks dipakai: "+rel.map(f=>f.name).join(", ");
+  return msgs.slice(0,-1).concat([{role:"user",content:"Konteks project (file relevan):\n"+ctx+"\n\nPertanyaan: "+q}]);
+}
+function cancelAnalysis(){if(analyzeAborter)analyzeAborter.abort();if(aborter)aborter.abort();hideProg();$("pstatus").textContent="Dibatalkan."}
+async function analyzeProject(){
+  if(!project||!project.files.length){alert("Upload project dulu (Upload Project / Upload Files).");return}
+  if(!cur)newChat();
+  const q=$("inp").value.trim()||"Analisis project ini secara menyeluruh: struktur, masalah, dan rekomendasi perbaikan.";
+  analyzeAborter=new AbortController();
+  showProg(5,"Menganalisis struktur kode…");
+  let pct=5;progTimer=setInterval(()=>{pct=Math.min(92,pct+2);$("pbar").style.width=pct+"%";$("pstatus").textContent="Memproses chunk… ("+pct+"%) — chunk diproses berurutan, 1 panggilan Groq aktif."},800);
+  try{
+    const r=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({mode,model:$("model").value,files:project.files.map(f=>({name:f.name,language:f.language,content:f.content})),question:q}),
+      signal:analyzeAborter.signal});
+    const j=await r.json();hideProg();
+    if(j.error)throw new Error(j.error);
+    const u=j.usage||{};
+    showProg(100,"Selesai — "+(u.chunks||0)+" chunk • ~"+(u.tokensEstimated||0).toLocaleString("id-ID")+" token (estimasi).");
+    setTimeout(hideProg,4000);
+    project.summary={files:project.files.map(f=>({name:f.name,language:f.language})),overview:(j.overview||"").slice(0,500),savedAt:Date.now()};
+    localStorage.setItem("devai-project-summary",JSON.stringify(project.summary));
+    const tree=j.files.map(f=>"• "+f.name+" ("+f.language+") — "+f.chunks+" chunk, "+f.issues+" chunk bermasalah").join("\n");
+    cur.msgs.push({role:"user",content:"Analisis project ("+project.files.length+" file): "+q});
+    cur.msgs.push({role:"assistant",content:j.content+"\n\n---\n**Chunk:** "+(u.chunks||0)+" • **Token (estimasi):** ~"+(u.tokensEstimated||0).toLocaleString("id-ID")+"\n\n**File:**\n"+tree});
+    if(cur.title==="Chat baru")cur.title="Analisis project";
+    save();renderChat();
+  }catch(e){
+    hideProg();
+    if(e.name==="AbortError"){cur.msgs.push({role:"assistant",content:"Analisis project dibatalkan."})}
+    else{cur.msgs.push({role:"assistant",content:"Maaf, terjadi error: "+e.message})}
+    save();renderChat();
+  }
+}
+$("upProj").addEventListener("change",e=>{handleFiles(e.target.files);e.target.value=""});
+$("upFiles").addEventListener("change",e=>{handleFiles(e.target.files);e.target.value=""});
+(function(){try{const s=JSON.parse(localStorage.getItem("devai-project-summary")||"null");
+  if(s&&s.files){$("projInfo").innerHTML="Project terakhir: <b>"+s.files.length+" file</b> ("+s.files.map(f=>f.name).join(", ").slice(0,120)+") — upload ulang file untuk menganalisis lagi."}}catch(e){}})();
 renderModes();renderHist();
 </script></body></html>
